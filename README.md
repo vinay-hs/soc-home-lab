@@ -1,5 +1,4 @@
-# soc-home-lab
-
+# SOC Home Lab
 
 A virtual Security Operations Center (SOC) lab built to practise alert triage:
 analysing security alerts and deciding whether they are true positives or false positives.
@@ -12,16 +11,29 @@ and investigating the alerts the SIEM produces.
 ```
 Host: Windows laptop (16 GB RAM) running VirtualBox
  └── NAT Network "soclab" (10.0.2.0/24)
-      ├── Ubuntu Server 26.04  → Wazuh SIEM (manager, indexer, dashboard)
+      ├── Ubuntu Server 26.04  → Wazuh SIEM 4.14 (manager, indexer, dashboard)
       ├── Windows 11           → victim endpoint (Wazuh agent + Sysmon)
       └── Kali Linux 2026.2    → attacker
 ```
+
+## Lab details
+| VM | OS | IP | RAM | Role |
+|---|---|---|---|---|
+| wazuh-server | Ubuntu Server 26.04 | 10.0.2.3 | 4 GB | SIEM |
+| kali | Kali Linux 2026.2 | DHCP | 2 GB | Attacker |
+| windows-victim | Windows 11 | planned | 4 GB | Endpoint |
+
+### Access from the host (VirtualBox port forwarding)
+| Host port | Forwards to | Used for |
+|---|---|---|
+| 2222 | 10.0.2.3:22 | SSH into the Wazuh server |
+| 8443 | 10.0.2.3:443 | Wazuh dashboard (https://localhost:8443) |
 
 ## Tools
 | Tool | Purpose |
 |---|---|
 | VirtualBox | Virtualisation |
-| Wazuh | SIEM / XDR: log collection, detection rules, alerts |
+| Wazuh 4.14 | SIEM / XDR: log collection, detection rules, alerts |
 | Sysmon | Detailed Windows event logging |
 | Kali Linux | Attack simulation |
 | Atomic Red Team | Attack techniques mapped to MITRE ATT&CK |
@@ -30,7 +42,9 @@ Host: Windows laptop (16 GB RAM) running VirtualBox
 - [x] Lab network (VirtualBox NAT Network)
 - [x] Kali attacker VM
 - [x] Ubuntu server VM
-- [ ] Wazuh installation
+- [x] Wazuh installation (all-in-one: manager, indexer, dashboard)
+- [x] Wazuh dashboard connected to the manager API
+- [ ] Change default API passwords
 - [ ] Windows endpoint + Wazuh agent + Sysmon
 - [ ] Attack simulations
 - [ ] Alert triage reports
