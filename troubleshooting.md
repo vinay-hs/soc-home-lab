@@ -32,3 +32,36 @@ so the root partition uses the full 50 GB (Wazuh stores a lot of log data).
 **Problem:** 16 GB host with ~12 GB already used by Windows.
 **Fix:** Wazuh VM 4 GB, Kali 2 GB, run only two VMs at a time,
 used the `-i` flag on the Wazuh installer to skip the hardware check.
+
+
+## 7. wazuh-manager / wazuh-indexer fail with "Result: timeout"
+**Cause:** slow VM (4 GB RAM). The services need 2–5 min to start, but systemd gives up after ~90 s.
+**Check:** `/var/ossec/logs/ossec.log` showed no errors, only a slow startup.
+**Fix:** systemd override with a longer start limit, for each service:
+
+```bash
+sudo mkdir -p /etc/systemd/system/wazuh-manager.service.d
+printf "[Service]\nTimeoutStartSec=600\n" | sudo tee /etc/systemd/system/wazuh-manager.service.d/override.conf
+sudo systemctl daemon-reload
+sudo systemctl restart wazuh-manager
+```
+(same for `wazuh-indexer`)
+
+## 8. Dashboard login failed and "No API configuration found"
+**Cause:** a host restart interrupted the installer before its last step
+(applying the generated passwords and writing the API config for the dashboard).
+The passwords in `wazuh-install-files.tar` were never applied.
+**Fix:**
+- Reset the admin password with `wazuh-passwords-tool.sh -u admin -p <new>`
+- Tested the API user with `curl` → default credentials were still active
+- Added the missing `hosts:` entry to `/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml`
+- Restarted `wazuh-dashboard` → API status Online
+
+**To do:** change the default API password.
+
+## 9. No copy-paste into the VMs
+**Fix:**
+- Ubuntu server: SSH through VirtualBox port forwarding (`ssh vini@localhost -p 2222`)
+- Kali: Devices → Shared Clipboard → Bidirectional, then `VBoxClient --clipboard`
+
+
