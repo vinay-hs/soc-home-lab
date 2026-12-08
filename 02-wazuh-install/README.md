@@ -28,7 +28,11 @@ All three must return `active`.
 
 Details in [troubleshooting.md](../troubleshooting.md).
 
-## Screenshots
-### Wazuh dashboard connected to the manager API
-![Wazuh API connection online](02-wazuh-install/dashboard-api-online.png)
+## screenshots
+### dashboard connected to API
+![Wazuh API connection online](dashboard-api-online.png)
+
+
+
+
 
